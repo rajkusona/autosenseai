@@ -1,0 +1,7 @@
+[
+  {"manufacturer":"Toyota","model":"Corolla","year":2018,"fuel_type":"petrol","transmission":"cvt","engine_capacity_cc":1798,"odometer_km":84500,"nickname":"Daily commuter"},
+  {"manufacturer":"Honda","model":"Civic","year":2015,"fuel_type":"petrol","transmission":"manual","engine_capacity_cc":1799,"odometer_km":132000,"nickname":"Weekend car"},
+  {"manufacturer":"Volkswagen","model":"Golf TDI","year":2016,"fuel_type":"diesel","transmission":"automatic","engine_capacity_cc":1968,"odometer_km":156300,"nickname":"Highway cruiser"},
+  {"manufacturer":"Ford","model":"Focus","year":2013,"fuel_type":"petrol","transmission":"automatic","engine_capacity_cc":1596,"odometer_km":178900,"nickname":"Old faithful"},
+  {"manufacturer":"Tesla","model":"Model 3","year":2021,"fuel_type":"electric","transmission":"automatic","engine_capacity_cc":null,"odometer_km":41200,"nickname":"Electric"}
+]
