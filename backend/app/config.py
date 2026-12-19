@@ -26,6 +26,13 @@ class Settings(BaseSettings):
     ollama_timeout_seconds: float = 240.0
     ollama_temperature: float = Field(0.2, ge=0, le=1)
 
+    # Login (email + one-time code). TEMPORARY: the OTP is a fixed dev code, no email/SMS is sent.
+    # Replace with real OTP delivery and a strong, private AUTH_SECRET before any real deployment.
+    otp_dev_code: str = "1234"
+    auth_secret: str = "dev-only-insecure-secret-change-me"
+    auth_token_ttl_hours: int = 12
+    auth_rate_limit_per_minute: int = 10
+
     rate_limit_per_minute: int = 120
     llm_rate_limit_per_minute: int = 20
     chat_history_window: int = 10

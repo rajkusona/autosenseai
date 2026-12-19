@@ -9,6 +9,7 @@ from app.database import get_db
 from app.models import DiagnosticSession, Vehicle
 from app.routers.diagnostics import _brief
 from app.schemas import AiStatus, DashboardStats
+from app.services.auth import require_user
 from app.services.health import maintenance_for, recurring_for
 from app.services.llm import get_llm
 
@@ -21,7 +22,7 @@ def ai_status() -> AiStatus:
     return AiStatus(mode=llm.mode, model=llm.model, status=("mock" if llm.mode == "mock" else "ok") if ok else "unavailable", message=msg)
 
 
-@router.get("/dashboard", response_model=DashboardStats)
+@router.get("/dashboard", response_model=DashboardStats, dependencies=[Depends(require_user)])
 def dashboard(db: Session = Depends(get_db)):
     vehicles = db.scalars(select(Vehicle)).all()
     sessions = db.scalars(select(DiagnosticSession).order_by(DiagnosticSession.created_at.desc(), DiagnosticSession.id.desc())).all()

@@ -10,7 +10,8 @@ def test_rate_limiting(monkeypatch):
     monkeypatch.setenv("RATE_LIMIT_PER_MINUTE", "3")
     get_settings.cache_clear()
     try:
-        with TestClient(create_app()) as c:
+        from app.services.auth import create_token
+        with TestClient(create_app(), headers={"Authorization": f"Bearer {create_token('t@example.com')[0]}"}) as c:
             codes = [c.get("/api/vehicles").status_code for _ in range(5)]
             assert codes[:3] == [200, 200, 200] and codes[3] == 429
             r = c.get("/api/vehicles")

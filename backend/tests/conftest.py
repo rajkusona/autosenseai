@@ -7,6 +7,7 @@ os.environ["LLM_MODE"] = "mock"
 os.environ["DATABASE_URL"] = f"sqlite:///{_tmp}/test.db"
 os.environ["RATE_LIMIT_PER_MINUTE"] = "100000"
 os.environ["LLM_RATE_LIMIT_PER_MINUTE"] = "100000"
+os.environ["AUTH_RATE_LIMIT_PER_MINUTE"] = "100000"
 
 import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
@@ -28,6 +29,13 @@ def fresh_db():
 
 @pytest.fixture
 def client():
+    from app.services.auth import create_token
+    with TestClient(app, headers={"Authorization": f"Bearer {create_token('tester@example.com')[0]}"}) as c:
+        yield c
+
+
+@pytest.fixture
+def anon_client():
     with TestClient(app) as c:
         yield c
 
