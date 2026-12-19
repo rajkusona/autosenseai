@@ -16,6 +16,20 @@ No OpenAI / Anthropic / Gemini / Azure or any other paid or cloud AI API is used
 
 Prerequisites: Python 3.12+, Node 20+, and [Ollama](https://ollama.com/download).
 
+**Install Ollama (once per machine):** Ollama runs the local AI model that powers diagnosis and chat.
+
+- **macOS / Windows:** download the app from [ollama.com/download](https://ollama.com/download) and run the installer.
+- **Linux:** `curl -fsSL https://ollama.com/install.sh | sh`
+
+Then check it and download the default model (about 2 GB):
+
+```bash
+ollama --version
+ollama pull qwen2.5:3b
+```
+
+Ollama must be running while you use the app. Start it with `ollama serve` if the desktop app isn't already running; it listens on `http://localhost:11434`. Without Ollama the app still runs, but AI features show as offline.
+
 ```bash
 ./run.sh            # first run: venv, deps, DB + sample vehicles, pulls the model, then starts everything
 # or step by step:
