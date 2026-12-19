@@ -1,0 +1,2338 @@
+# AutoSense AI API contract (OpenAPI 3.1).
+# Generated from the running FastAPI app (app.openapi()) on 2026-12-19, then post-processed to add bearer
+# security, 401/429 responses, and the SSE and PDF response types. Regenerate after changing routers or schemas.
+openapi: 3.1.0
+info:
+  title: AutoSense AI API
+  description: 'Local-first automotive diagnostic assistant. All AI inference runs on the local Ollama service; no cloud AI
+    API is called. Every /api route except /api/auth/* and /api/health needs `Authorization: Bearer <token>` from /api/auth/verify-otp.
+    Errors use the shape `{"error": "<code>", "detail": ...}`. TEMPORARY login: the one-time code is the fixed dev value (OTP_DEV_CODE,
+    default 1234) and nothing is sent by email or SMS.'
+  version: 1.0.0
+paths:
+  /api/auth/request-otp:
+    post:
+      tags:
+      - auth
+      summary: Request Otp
+      description: 'TEMPORARY: nothing is sent by email or SMS; the code is the fixed dev code and the response says so.'
+      operationId: request_otp_api_auth_request_otp_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OtpRequest'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '429':
+          description: Too many sign-in attempts from this client address (10 per minute).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+  /api/auth/verify-otp:
+    post:
+      tags:
+      - auth
+      summary: Verify
+      operationId: verify_api_auth_verify_otp_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OtpVerify'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '429':
+          description: Too many sign-in attempts from this client address (10 per minute).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+  /api/auth/me:
+    get:
+      tags:
+      - auth
+      summary: Me
+      operationId: me_api_auth_me_get
+      parameters:
+      - name: authorization
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Authorization
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '429':
+          description: Rate limit exceeded. The Retry-After header gives the wait in seconds.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+  /api/dashboard:
+    get:
+      tags:
+      - dashboard
+      summary: Dashboard
+      operationId: dashboard_api_dashboard_get
+      parameters:
+      - name: authorization
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Authorization
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DashboardStats'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '401':
+          description: Missing, invalid or expired bearer token.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '429':
+          description: Rate limit exceeded. The Retry-After header gives the wait in seconds.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+      security:
+      - bearerAuth: []
+  /api/health:
+    get:
+      tags:
+      - dashboard
+      - system
+      summary: Health
+      operationId: health_api_health_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+  /api/vehicles:
+    get:
+      tags:
+      - vehicles
+      summary: List Vehicles
+      operationId: list_vehicles_api_vehicles_get
+      parameters:
+      - name: authorization
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Authorization
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/VehicleOut'
+                title: Response List Vehicles Api Vehicles Get
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '401':
+          description: Missing, invalid or expired bearer token.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '429':
+          description: Rate limit exceeded. The Retry-After header gives the wait in seconds.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+      security:
+      - bearerAuth: []
+    post:
+      tags:
+      - vehicles
+      summary: Create Vehicle
+      operationId: create_vehicle_api_vehicles_post
+      parameters:
+      - name: authorization
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Authorization
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VehicleIn'
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VehicleOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '401':
+          description: Missing, invalid or expired bearer token.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '429':
+          description: Rate limit exceeded. The Retry-After header gives the wait in seconds.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+      security:
+      - bearerAuth: []
+  /api/vehicles/{vehicle_id}:
+    get:
+      tags:
+      - vehicles
+      summary: Get Vehicle
+      operationId: get_vehicle_api_vehicles__vehicle_id__get
+      parameters:
+      - name: vehicle_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Vehicle Id
+      - name: authorization
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Authorization
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VehicleOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '401':
+          description: Missing, invalid or expired bearer token.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '429':
+          description: Rate limit exceeded. The Retry-After header gives the wait in seconds.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+      security:
+      - bearerAuth: []
+    put:
+      tags:
+      - vehicles
+      summary: Update Vehicle
+      operationId: update_vehicle_api_vehicles__vehicle_id__put
+      parameters:
+      - name: vehicle_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Vehicle Id
+      - name: authorization
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Authorization
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VehicleIn'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VehicleOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '401':
+          description: Missing, invalid or expired bearer token.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '429':
+          description: Rate limit exceeded. The Retry-After header gives the wait in seconds.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+      security:
+      - bearerAuth: []
+    delete:
+      tags:
+      - vehicles
+      summary: Delete Vehicle
+      operationId: delete_vehicle_api_vehicles__vehicle_id__delete
+      parameters:
+      - name: vehicle_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Vehicle Id
+      - name: authorization
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Authorization
+      responses:
+        '204':
+          description: Successful Response
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '401':
+          description: Missing, invalid or expired bearer token.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '429':
+          description: Rate limit exceeded. The Retry-After header gives the wait in seconds.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+      security:
+      - bearerAuth: []
+  /api/vehicles/{vehicle_id}/health:
+    get:
+      tags:
+      - vehicles
+      summary: Vehicle Health
+      operationId: vehicle_health_api_vehicles__vehicle_id__health_get
+      parameters:
+      - name: vehicle_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Vehicle Id
+      - name: authorization
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Authorization
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VehicleHealth'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '401':
+          description: Missing, invalid or expired bearer token.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '429':
+          description: Rate limit exceeded. The Retry-After header gives the wait in seconds.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+      security:
+      - bearerAuth: []
+  /api/vehicles/{vehicle_id}/services:
+    get:
+      tags:
+      - vehicles
+      summary: List Services
+      operationId: list_services_api_vehicles__vehicle_id__services_get
+      parameters:
+      - name: vehicle_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Vehicle Id
+      - name: authorization
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Authorization
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ServiceRecordOut'
+                title: Response List Services Api Vehicles  Vehicle Id  Services Get
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '401':
+          description: Missing, invalid or expired bearer token.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '429':
+          description: Rate limit exceeded. The Retry-After header gives the wait in seconds.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+      security:
+      - bearerAuth: []
+    post:
+      tags:
+      - vehicles
+      summary: Add Service
+      operationId: add_service_api_vehicles__vehicle_id__services_post
+      parameters:
+      - name: vehicle_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Vehicle Id
+      - name: authorization
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Authorization
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ServiceRecordIn'
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServiceRecordOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '401':
+          description: Missing, invalid or expired bearer token.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '429':
+          description: Rate limit exceeded. The Retry-After header gives the wait in seconds.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+      security:
+      - bearerAuth: []
+  /api/vehicles/{vehicle_id}/services/{service_id}:
+    delete:
+      tags:
+      - vehicles
+      summary: Delete Service
+      operationId: delete_service_api_vehicles__vehicle_id__services__service_id__delete
+      parameters:
+      - name: vehicle_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Vehicle Id
+      - name: service_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Service Id
+      - name: authorization
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Authorization
+      responses:
+        '204':
+          description: Successful Response
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '401':
+          description: Missing, invalid or expired bearer token.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '429':
+          description: Rate limit exceeded. The Retry-After header gives the wait in seconds.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+      security:
+      - bearerAuth: []
+  /api/obd/codes:
+    get:
+      tags:
+      - obd-ii
+      summary: Search Codes
+      operationId: search_codes_api_obd_codes_get
+      parameters:
+      - name: q
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            maxLength: 100
+          - type: 'null'
+          title: Q
+      - name: system
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            maxLength: 60
+          - type: 'null'
+          title: System
+      - name: severity
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            pattern: ^(low|moderate|high|critical)$
+          - type: 'null'
+          title: Severity
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 200
+          minimum: 1
+          default: 100
+          title: Limit
+      - name: offset
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 0
+          default: 0
+          title: Offset
+      - name: authorization
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Authorization
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ObdSearchResult'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '401':
+          description: Missing, invalid or expired bearer token.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '429':
+          description: Rate limit exceeded. The Retry-After header gives the wait in seconds.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+      security:
+      - bearerAuth: []
+  /api/obd/systems:
+    get:
+      tags:
+      - obd-ii
+      summary: Systems
+      operationId: systems_api_obd_systems_get
+      parameters:
+      - name: authorization
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Authorization
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: string
+                title: Response Systems Api Obd Systems Get
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '401':
+          description: Missing, invalid or expired bearer token.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '429':
+          description: Rate limit exceeded. The Retry-After header gives the wait in seconds.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+      security:
+      - bearerAuth: []
+  /api/obd/codes/{code}:
+    get:
+      tags:
+      - obd-ii
+      summary: Get Code
+      operationId: get_code_api_obd_codes__code__get
+      parameters:
+      - name: code
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Code
+      - name: authorization
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Authorization
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ObdCode'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '401':
+          description: Missing, invalid or expired bearer token.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '429':
+          description: Rate limit exceeded. The Retry-After header gives the wait in seconds.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+      security:
+      - bearerAuth: []
+  /api/diagnostics/analyze:
+    post:
+      tags:
+      - diagnostics
+      summary: Analyze Endpoint
+      operationId: analyze_endpoint_api_diagnostics_analyze_post
+      parameters:
+      - name: authorization
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Authorization
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DiagnosticRequest'
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DiagnosticSessionOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '401':
+          description: Missing, invalid or expired bearer token.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '429':
+          description: Rate limit exceeded. The Retry-After header gives the wait in seconds.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+      security:
+      - bearerAuth: []
+  /api/diagnostics:
+    get:
+      tags:
+      - diagnostics
+      summary: History
+      operationId: history_api_diagnostics_get
+      parameters:
+      - name: vehicle_id
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Vehicle Id
+      - name: severity
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            pattern: ^(low|moderate|high|critical)$
+          - type: 'null'
+          title: Severity
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 500
+          minimum: 1
+          default: 100
+          title: Limit
+      - name: authorization
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Authorization
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DiagnosticSessionBrief'
+                title: Response History Api Diagnostics Get
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '401':
+          description: Missing, invalid or expired bearer token.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '429':
+          description: Rate limit exceeded. The Retry-After header gives the wait in seconds.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+      security:
+      - bearerAuth: []
+  /api/diagnostics/{session_id}:
+    get:
+      tags:
+      - diagnostics
+      summary: Get Session
+      operationId: get_session_api_diagnostics__session_id__get
+      parameters:
+      - name: session_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Session Id
+      - name: authorization
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Authorization
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DiagnosticSessionOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '401':
+          description: Missing, invalid or expired bearer token.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '429':
+          description: Rate limit exceeded. The Retry-After header gives the wait in seconds.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+      security:
+      - bearerAuth: []
+    delete:
+      tags:
+      - diagnostics
+      summary: Delete Session
+      operationId: delete_session_api_diagnostics__session_id__delete
+      parameters:
+      - name: session_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Session Id
+      - name: authorization
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Authorization
+      responses:
+        '204':
+          description: Successful Response
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '401':
+          description: Missing, invalid or expired bearer token.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '429':
+          description: Rate limit exceeded. The Retry-After header gives the wait in seconds.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+      security:
+      - bearerAuth: []
+  /api/diagnostics/{session_id}/report:
+    get:
+      tags:
+      - diagnostics
+      summary: Report
+      operationId: report_api_diagnostics__session_id__report_get
+      parameters:
+      - name: session_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Session Id
+      - name: authorization
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Authorization
+      responses:
+        '200':
+          description: PDF report, sent as an attachment.
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '401':
+          description: Missing, invalid or expired bearer token.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '429':
+          description: Rate limit exceeded. The Retry-After header gives the wait in seconds.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+      security:
+      - bearerAuth: []
+  /api/chat:
+    post:
+      tags:
+      - assistant
+      summary: Chat
+      operationId: chat_api_chat_post
+      parameters:
+      - name: authorization
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Authorization
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChatRequest'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChatResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '401':
+          description: Missing, invalid or expired bearer token.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '429':
+          description: Rate limit exceeded. The Retry-After header gives the wait in seconds.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+      security:
+      - bearerAuth: []
+  /api/chat/stream:
+    post:
+      tags:
+      - assistant
+      summary: Chat stream (Server-Sent Events)
+      operationId: chat_stream_api_chat_stream_post
+      parameters:
+      - name: authorization
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Authorization
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChatRequest'
+      responses:
+        '200':
+          description: SSE stream
+          content:
+            text/event-stream:
+              schema:
+                type: string
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '401':
+          description: Missing, invalid or expired bearer token.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '429':
+          description: Rate limit exceeded. The Retry-After header gives the wait in seconds.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+      security:
+      - bearerAuth: []
+      description: 'Streams the AI Mechanic reply as text/event-stream. Event order: `meta` (once: conversation_id, verified
+        sources, ai mode/model), then `token` (one per chunk, `{"t": "..."}`), then `done` (once: message_id, status, message).
+        status is `ok`, `mock`, `unavailable` (fallback text sent as tokens, no model reply) or `interrupted` (model stopped
+        after some tokens; the partial text is stored). Errors are not sent as a separate event.'
+  /api/conversations:
+    get:
+      tags:
+      - assistant
+      summary: Conversations
+      operationId: conversations_api_conversations_get
+      parameters:
+      - name: authorization
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Authorization
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ConversationOut'
+                title: Response Conversations Api Conversations Get
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '401':
+          description: Missing, invalid or expired bearer token.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '429':
+          description: Rate limit exceeded. The Retry-After header gives the wait in seconds.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+      security:
+      - bearerAuth: []
+  /api/conversations/{cid}:
+    get:
+      tags:
+      - assistant
+      summary: Conversation
+      operationId: conversation_api_conversations__cid__get
+      parameters:
+      - name: cid
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Cid
+      - name: authorization
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Authorization
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConversationDetail'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '401':
+          description: Missing, invalid or expired bearer token.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '429':
+          description: Rate limit exceeded. The Retry-After header gives the wait in seconds.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+      security:
+      - bearerAuth: []
+    delete:
+      tags:
+      - assistant
+      summary: Delete Conversation
+      operationId: delete_conversation_api_conversations__cid__delete
+      parameters:
+      - name: cid
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Cid
+      - name: authorization
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Authorization
+      responses:
+        '204':
+          description: Successful Response
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '401':
+          description: Missing, invalid or expired bearer token.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+        '429':
+          description: Rate limit exceeded. The Retry-After header gives the wait in seconds.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
+      security:
+      - bearerAuth: []
+components:
+  schemas:
+    AiHypothesis:
+      properties:
+        cause:
+          type: string
+          title: Cause
+        reasoning:
+          type: string
+          title: Reasoning
+        confidence:
+          type: string
+          enum:
+          - low
+          - medium
+          - high
+          title: Confidence
+          default: low
+      type: object
+      required:
+      - cause
+      - reasoning
+      title: AiHypothesis
+    AiStatus:
+      properties:
+        mode:
+          type: string
+          enum:
+          - ollama
+          - mock
+          title: Mode
+        model:
+          type: string
+          title: Model
+        status:
+          type: string
+          enum:
+          - ok
+          - unavailable
+          - invalid_output
+          - mock
+          title: Status
+        message:
+          type: string
+          title: Message
+      type: object
+      required:
+      - mode
+      - model
+      - status
+      - message
+      title: AiStatus
+    ChatRequest:
+      properties:
+        message:
+          type: string
+          maxLength: 2000
+          minLength: 1
+          title: Message
+        conversation_id:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Conversation Id
+        vehicle_id:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Vehicle Id
+      type: object
+      required:
+      - message
+      title: ChatRequest
+    ChatResponse:
+      properties:
+        conversation_id:
+          type: integer
+          title: Conversation Id
+        reply:
+          $ref: '#/components/schemas/MessageOut'
+        ai:
+          $ref: '#/components/schemas/AiStatus'
+      type: object
+      required:
+      - conversation_id
+      - reply
+      - ai
+      title: ChatResponse
+    ChatSource:
+      properties:
+        kind:
+          type: string
+          enum:
+          - obd_dataset
+          - knowledge_base
+          title: Kind
+        id:
+          type: string
+          title: Id
+        title:
+          type: string
+          title: Title
+      type: object
+      required:
+      - kind
+      - id
+      - title
+      title: ChatSource
+    ConversationDetail:
+      properties:
+        id:
+          type: integer
+          title: Id
+        title:
+          type: string
+          title: Title
+        vehicle_id:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Vehicle Id
+        created_at:
+          type: string
+          format: date-time
+          title: Created At
+        messages:
+          items:
+            $ref: '#/components/schemas/MessageOut'
+          type: array
+          title: Messages
+      type: object
+      required:
+      - id
+      - title
+      - vehicle_id
+      - created_at
+      - messages
+      title: ConversationDetail
+    ConversationOut:
+      properties:
+        id:
+          type: integer
+          title: Id
+        title:
+          type: string
+          title: Title
+        vehicle_id:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Vehicle Id
+        created_at:
+          type: string
+          format: date-time
+          title: Created At
+      type: object
+      required:
+      - id
+      - title
+      - vehicle_id
+      - created_at
+      title: ConversationOut
+    DashboardStats:
+      properties:
+        vehicles:
+          type: integer
+          title: Vehicles
+        sessions:
+          type: integer
+          title: Sessions
+        high_or_critical:
+          type: integer
+          title: High Or Critical
+        recurring_problems:
+          type: integer
+          title: Recurring Problems
+        severity_distribution:
+          additionalProperties:
+            type: integer
+          type: object
+          title: Severity Distribution
+        trend:
+          items:
+            additionalProperties: true
+            type: object
+          type: array
+          title: Trend
+        recent:
+          items:
+            $ref: '#/components/schemas/DiagnosticSessionBrief'
+          type: array
+          title: Recent
+        reminders:
+          items:
+            $ref: '#/components/schemas/MaintenanceItem'
+          type: array
+          title: Reminders
+        ai:
+          $ref: '#/components/schemas/AiStatus'
+      type: object
+      required:
+      - vehicles
+      - sessions
+      - high_or_critical
+      - recurring_problems
+      - severity_distribution
+      - trend
+      - recent
+      - reminders
+      - ai
+      title: DashboardStats
+    DiagnosticRequest:
+      properties:
+        vehicle_id:
+          type: integer
+          title: Vehicle Id
+        symptoms:
+          type: string
+          maxLength: 3000
+          title: Symptoms
+          default: ''
+        codes:
+          items:
+            type: string
+          type: array
+          maxItems: 20
+          title: Codes
+        observations:
+          anyOf:
+          - type: string
+            maxLength: 3000
+          - type: 'null'
+          title: Observations
+        odometer_km:
+          anyOf:
+          - type: integer
+            maximum: 3000000.0
+            minimum: 0.0
+          - type: 'null'
+          title: Odometer Km
+      type: object
+      required:
+      - vehicle_id
+      title: DiagnosticRequest
+    DiagnosticResult:
+      properties:
+        severity:
+          type: string
+          enum:
+          - low
+          - moderate
+          - high
+          - critical
+          title: Severity
+        severity_reasons:
+          items:
+            type: string
+          type: array
+          title: Severity Reasons
+        verified_findings:
+          items:
+            $ref: '#/components/schemas/VerifiedCode'
+          type: array
+          title: Verified Findings
+        knowledge_matches:
+          items:
+            $ref: '#/components/schemas/KnowledgeMatch'
+          type: array
+          title: Knowledge Matches
+        possible_causes:
+          items:
+            $ref: '#/components/schemas/PossibleCause'
+          type: array
+          title: Possible Causes
+        ai_hypotheses:
+          items:
+            $ref: '#/components/schemas/AiHypothesis'
+          type: array
+          title: Ai Hypotheses
+        ai_summary:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Ai Summary
+        follow_up_questions:
+          items:
+            type: string
+          type: array
+          title: Follow Up Questions
+          default: []
+        inspection_steps:
+          items:
+            type: string
+          type: array
+          title: Inspection Steps
+        safety_warnings:
+          items:
+            type: string
+          type: array
+          title: Safety Warnings
+        uncertainty:
+          type: string
+          title: Uncertainty
+        disclaimer:
+          type: string
+          title: Disclaimer
+        ai:
+          $ref: '#/components/schemas/AiStatus'
+      type: object
+      required:
+      - severity
+      - severity_reasons
+      - verified_findings
+      - knowledge_matches
+      - possible_causes
+      - ai_hypotheses
+      - inspection_steps
+      - safety_warnings
+      - uncertainty
+      - disclaimer
+      - ai
+      title: DiagnosticResult
+    DiagnosticSessionBrief:
+      properties:
+        id:
+          type: integer
+          title: Id
+        vehicle_id:
+          type: integer
+          title: Vehicle Id
+        vehicle_label:
+          type: string
+          title: Vehicle Label
+        symptoms:
+          type: string
+          title: Symptoms
+        codes:
+          items:
+            type: string
+          type: array
+          title: Codes
+        severity:
+          type: string
+          enum:
+          - low
+          - moderate
+          - high
+          - critical
+          title: Severity
+        created_at:
+          type: string
+          format: date-time
+          title: Created At
+      type: object
+      required:
+      - id
+      - vehicle_id
+      - vehicle_label
+      - symptoms
+      - codes
+      - severity
+      - created_at
+      title: DiagnosticSessionBrief
+    DiagnosticSessionOut:
+      properties:
+        id:
+          type: integer
+          title: Id
+        vehicle_id:
+          type: integer
+          title: Vehicle Id
+        vehicle_label:
+          type: string
+          title: Vehicle Label
+        symptoms:
+          type: string
+          title: Symptoms
+        observations:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Observations
+        codes:
+          items:
+            type: string
+          type: array
+          title: Codes
+        severity:
+          type: string
+          enum:
+          - low
+          - moderate
+          - high
+          - critical
+          title: Severity
+        odometer_km:
+          type: integer
+          title: Odometer Km
+        created_at:
+          type: string
+          format: date-time
+          title: Created At
+        result:
+          $ref: '#/components/schemas/DiagnosticResult'
+      type: object
+      required:
+      - id
+      - vehicle_id
+      - vehicle_label
+      - symptoms
+      - observations
+      - codes
+      - severity
+      - odometer_km
+      - created_at
+      - result
+      title: DiagnosticSessionOut
+    HTTPValidationError:
+      properties:
+        detail:
+          items:
+            $ref: '#/components/schemas/ValidationError'
+          type: array
+          title: Detail
+      type: object
+      title: HTTPValidationError
+    KnowledgeMatch:
+      properties:
+        id:
+          type: string
+          title: Id
+        title:
+          type: string
+          title: Title
+        summary:
+          type: string
+          title: Summary
+        severity:
+          type: string
+          enum:
+          - low
+          - moderate
+          - high
+          - critical
+          title: Severity
+        causes:
+          items:
+            type: string
+          type: array
+          title: Causes
+        inspection:
+          items:
+            type: string
+          type: array
+          title: Inspection
+        safety:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Safety
+        score:
+          type: number
+          title: Score
+      type: object
+      required:
+      - id
+      - title
+      - summary
+      - severity
+      - causes
+      - inspection
+      - score
+      title: KnowledgeMatch
+    MaintenanceItem:
+      properties:
+        task:
+          type: string
+          title: Task
+        status:
+          type: string
+          enum:
+          - overdue
+          - due_soon
+          - ok
+          - no_record
+          title: Status
+        detail:
+          type: string
+          title: Detail
+        last_service:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+          title: Last Service
+        last_odometer_km:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Last Odometer Km
+        vehicle_id:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Vehicle Id
+        vehicle_label:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Vehicle Label
+      type: object
+      required:
+      - task
+      - status
+      - detail
+      title: MaintenanceItem
+    MessageOut:
+      properties:
+        id:
+          type: integer
+          title: Id
+        role:
+          type: string
+          enum:
+          - user
+          - assistant
+          title: Role
+        content:
+          type: string
+          title: Content
+        sources:
+          items:
+            $ref: '#/components/schemas/ChatSource'
+          type: array
+          title: Sources
+          default: []
+        ai_mode:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Ai Mode
+        created_at:
+          type: string
+          format: date-time
+          title: Created At
+      type: object
+      required:
+      - id
+      - role
+      - content
+      - created_at
+      title: MessageOut
+    ObdCode:
+      properties:
+        code:
+          type: string
+          title: Code
+        title:
+          type: string
+          title: Title
+        system:
+          type: string
+          title: System
+        severity:
+          type: string
+          enum:
+          - low
+          - moderate
+          - high
+          - critical
+          title: Severity
+        symptoms:
+          items:
+            type: string
+          type: array
+          title: Symptoms
+        causes:
+          items:
+            type: string
+          type: array
+          title: Causes
+        inspection:
+          items:
+            type: string
+          type: array
+          title: Inspection
+        safety:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Safety
+      type: object
+      required:
+      - code
+      - title
+      - system
+      - severity
+      - symptoms
+      - causes
+      - inspection
+      title: ObdCode
+    ObdSearchResult:
+      properties:
+        total:
+          type: integer
+          title: Total
+        items:
+          items:
+            $ref: '#/components/schemas/ObdCode'
+          type: array
+          title: Items
+        source:
+          type: string
+          title: Source
+      type: object
+      required:
+      - total
+      - items
+      - source
+      title: ObdSearchResult
+    OtpRequest:
+      properties:
+        identifier:
+          type: string
+          title: Identifier
+      type: object
+      required:
+      - identifier
+      title: OtpRequest
+    OtpVerify:
+      properties:
+        identifier:
+          type: string
+          title: Identifier
+        otp:
+          type: string
+          title: Otp
+      type: object
+      required:
+      - identifier
+      - otp
+      title: OtpVerify
+    PossibleCause:
+      properties:
+        cause:
+          type: string
+          title: Cause
+        source:
+          type: string
+          enum:
+          - obd_dataset
+          - knowledge_base
+          title: Source
+        evidence:
+          type: string
+          title: Evidence
+      type: object
+      required:
+      - cause
+      - source
+      - evidence
+      title: PossibleCause
+    RecurringProblem:
+      properties:
+        key:
+          type: string
+          title: Key
+        label:
+          type: string
+          title: Label
+        kind:
+          type: string
+          enum:
+          - code
+          - topic
+          title: Kind
+        occurrences:
+          type: integer
+          title: Occurrences
+        first_seen:
+          type: string
+          format: date-time
+          title: First Seen
+        last_seen:
+          type: string
+          format: date-time
+          title: Last Seen
+      type: object
+      required:
+      - key
+      - label
+      - kind
+      - occurrences
+      - first_seen
+      - last_seen
+      title: RecurringProblem
+    ServiceRecordIn:
+      properties:
+        task:
+          type: string
+          maxLength: 40
+          minLength: 1
+          title: Task
+        service_date:
+          type: string
+          format: date
+          title: Service Date
+        odometer_km:
+          type: integer
+          maximum: 3000000.0
+          minimum: 0.0
+          title: Odometer Km
+        notes:
+          anyOf:
+          - type: string
+            maxLength: 300
+          - type: 'null'
+          title: Notes
+      type: object
+      required:
+      - task
+      - service_date
+      - odometer_km
+      title: ServiceRecordIn
+    ServiceRecordOut:
+      properties:
+        task:
+          type: string
+          maxLength: 40
+          minLength: 1
+          title: Task
+        service_date:
+          type: string
+          format: date
+          title: Service Date
+        odometer_km:
+          type: integer
+          maximum: 3000000.0
+          minimum: 0.0
+          title: Odometer Km
+        notes:
+          anyOf:
+          - type: string
+            maxLength: 300
+          - type: 'null'
+          title: Notes
+        id:
+          type: integer
+          title: Id
+        vehicle_id:
+          type: integer
+          title: Vehicle Id
+      type: object
+      required:
+      - task
+      - service_date
+      - odometer_km
+      - id
+      - vehicle_id
+      title: ServiceRecordOut
+    ValidationError:
+      properties:
+        loc:
+          items:
+            anyOf:
+            - type: string
+            - type: integer
+          type: array
+          title: Location
+        msg:
+          type: string
+          title: Message
+        type:
+          type: string
+          title: Error Type
+        input:
+          title: Input
+        ctx:
+          type: object
+          title: Context
+      type: object
+      required:
+      - loc
+      - msg
+      - type
+      title: ValidationError
+    VehicleHealth:
+      properties:
+        vehicle_id:
+          type: integer
+          title: Vehicle Id
+        vehicle_label:
+          type: string
+          title: Vehicle Label
+        health_score:
+          type: integer
+          title: Health Score
+        health_label:
+          type: string
+          enum:
+          - good
+          - fair
+          - attention
+          - poor
+          title: Health Label
+        score_basis:
+          type: string
+          title: Score Basis
+        sessions_total:
+          type: integer
+          title: Sessions Total
+        open_high_severity:
+          type: integer
+          title: Open High Severity
+        recurring:
+          items:
+            $ref: '#/components/schemas/RecurringProblem'
+          type: array
+          title: Recurring
+        maintenance:
+          items:
+            $ref: '#/components/schemas/MaintenanceItem'
+          type: array
+          title: Maintenance
+        recommendations:
+          items:
+            type: string
+          type: array
+          title: Recommendations
+        last_session_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Last Session At
+      type: object
+      required:
+      - vehicle_id
+      - vehicle_label
+      - health_score
+      - health_label
+      - score_basis
+      - sessions_total
+      - open_high_severity
+      - recurring
+      - maintenance
+      - recommendations
+      - last_session_at
+      title: VehicleHealth
+    VehicleIn:
+      properties:
+        manufacturer:
+          type: string
+          maxLength: 60
+          minLength: 1
+          title: Manufacturer
+        model:
+          type: string
+          maxLength: 60
+          minLength: 1
+          title: Model
+        year:
+          type: integer
+          maximum: 2027.0
+          minimum: 1980.0
+          title: Year
+        fuel_type:
+          type: string
+          enum:
+          - petrol
+          - diesel
+          - hybrid
+          - electric
+          - lpg
+          - cng
+          title: Fuel Type
+        transmission:
+          type: string
+          enum:
+          - manual
+          - automatic
+          - cvt
+          - dct
+          title: Transmission
+        engine_capacity_cc:
+          anyOf:
+          - type: integer
+            maximum: 10000.0
+            minimum: 50.0
+          - type: 'null'
+          title: Engine Capacity Cc
+        odometer_km:
+          type: integer
+          maximum: 3000000.0
+          minimum: 0.0
+          title: Odometer Km
+        nickname:
+          anyOf:
+          - type: string
+            maxLength: 60
+          - type: 'null'
+          title: Nickname
+      type: object
+      required:
+      - manufacturer
+      - model
+      - year
+      - fuel_type
+      - transmission
+      - odometer_km
+      title: VehicleIn
+    VehicleOut:
+      properties:
+        manufacturer:
+          type: string
+          maxLength: 60
+          minLength: 1
+          title: Manufacturer
+        model:
+          type: string
+          maxLength: 60
+          minLength: 1
+          title: Model
+        year:
+          type: integer
+          maximum: 2027.0
+          minimum: 1980.0
+          title: Year
+        fuel_type:
+          type: string
+          enum:
+          - petrol
+          - diesel
+          - hybrid
+          - electric
+          - lpg
+          - cng
+          title: Fuel Type
+        transmission:
+          type: string
+          enum:
+          - manual
+          - automatic
+          - cvt
+          - dct
+          title: Transmission
+        engine_capacity_cc:
+          anyOf:
+          - type: integer
+            maximum: 10000.0
+            minimum: 50.0
+          - type: 'null'
+          title: Engine Capacity Cc
+        odometer_km:
+          type: integer
+          maximum: 3000000.0
+          minimum: 0.0
+          title: Odometer Km
+        nickname:
+          anyOf:
+          - type: string
+            maxLength: 60
+          - type: 'null'
+          title: Nickname
+        id:
+          type: integer
+          title: Id
+        created_at:
+          type: string
+          format: date-time
+          title: Created At
+      type: object
+      required:
+      - manufacturer
+      - model
+      - year
+      - fuel_type
+      - transmission
+      - odometer_km
+      - id
+      - created_at
+      title: VehicleOut
+    VerifiedCode:
+      properties:
+        code:
+          type: string
+          title: Code
+        status:
+          type: string
+          enum:
+          - verified
+          - not_in_dataset
+          title: Status
+        title:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Title
+        system:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: System
+        severity:
+          anyOf:
+          - type: string
+            enum:
+            - low
+            - moderate
+            - high
+            - critical
+          - type: 'null'
+          title: Severity
+        symptoms:
+          items:
+            type: string
+          type: array
+          title: Symptoms
+          default: []
+        causes:
+          items:
+            type: string
+          type: array
+          title: Causes
+          default: []
+        inspection:
+          items:
+            type: string
+          type: array
+          title: Inspection
+          default: []
+        safety:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Safety
+        note:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Note
+      type: object
+      required:
+      - code
+      - status
+      title: VerifiedCode
+    ErrorBody:
+      type: object
+      required:
+      - error
+      - detail
+      properties:
+        error:
+          type: string
+          examples:
+          - http_error
+          - validation_error
+          - rate_limited
+          - internal_error
+        detail:
+          description: String, list of {field, message} for validation errors, or null.
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
