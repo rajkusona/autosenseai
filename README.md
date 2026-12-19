@@ -28,7 +28,17 @@ ollama --version
 ollama pull qwen2.5:3b
 ```
 
-Ollama must be running while you use the app. Start it with `ollama serve` if the desktop app isn't already running; it listens on `http://localhost:11434`. Without Ollama the app still runs, but AI features show as offline.
+Make sure Ollama is up and running before you use the app (it listens on `http://localhost:11434`):
+
+```bash
+ollama serve &                                # skip if the Ollama app or service is already running
+curl -s http://localhost:11434/api/version    # should print {"version":"..."}
+ollama list                                   # should list qwen2.5:3b
+```
+
+Without Ollama the app still runs, but AI features show as offline.
+
+Then start the app:
 
 ```bash
 ./run.sh            # first run: venv, deps, DB + sample vehicles, pulls the model, then starts everything
