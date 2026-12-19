@@ -40,7 +40,7 @@ export function HistoryList() {
               <div className="min-w-0"><div className="truncate text-sm font-medium">{s.symptoms || `Codes: ${s.codes.join(", ")}`}</div>
                 <div className="text-xs text-muted">#{s.id} · {s.vehicle_label} · {fmtDateTime(s.created_at)}{s.codes.length > 0 && <span className="font-mono"> · {s.codes.join(", ")}</span>}</div></div>
               <SeverityBadge severity={s.severity} /></Link>
-            <Button asChild size="icon" variant="ghost" aria-label={`Download report ${s.id}`}><a href={api.reportUrl(s.id)} download><Download className="h-4 w-4" /></a></Button>
+            <Button size="icon" variant="ghost" aria-label={`Download report ${s.id}`} onClick={() => api.downloadReport(s.id).catch((e) => alert(e.message))}><Download className="h-4 w-4" /></Button>
           </li>))}</ul></Card>
       )}
     </>

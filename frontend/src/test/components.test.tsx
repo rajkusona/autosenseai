@@ -74,7 +74,7 @@ describe("DiagnosisView", () => {
     view();
     expect(screen.getByRole("alert")).toHaveTextContent(/catalytic converter/);
     expect(screen.getByText(/NOT a confirmed mechanical diagnosis/)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /download pdf/i })).toHaveAttribute("href", "/api/diagnostics/7/report");
+    expect(screen.getByRole("button", { name: /download pdf/i })).toBeInTheDocument();
   });
   it("handles AI unavailable gracefully", () => {
     const s = structuredClone(session);

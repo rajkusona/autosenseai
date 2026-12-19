@@ -53,6 +53,14 @@ UI shows "Local AI offline", diagnostics still return verified reference data, a
 
 There are no secrets or API keys. `.env` is git-ignored.
 
+## Login (temporary OTP)
+
+The app opens on a sign-in page: choose **Email** or **Phone**, enter it, then a one-time code. **For now the code is fixed at `1234`** (`OTP_DEV_CODE`);
+no email or SMS is sent, and the UI says so. Phone numbers are normalised to digits with an optional leading `+` (7 to 15 digits). After verifying, the API returns a signed token (HMAC, 12 h) that the frontend sends as
+`Authorization: Bearer ...`. All `/api/*` routes except `/api/auth/*` and `/api/health` require it, and OTP attempts are limited to 10 per minute per IP.
+Any valid-looking email or phone number can sign in, and all signed-in users share the same data (single-user, local app).
+Before real use: replace the fixed code with a generated OTP delivered by email/SMS, set a private `AUTH_SECRET`, and scope data per user.
+
 ## How the AI stays honest
 
 1. **Verified vs hypothesis.** OBD-II definitions come only from `backend/app/data/obd2_codes.json` (69 generic SAE J2012 codes) and
@@ -79,6 +87,7 @@ There are no secrets or API keys. `.env` is git-ignored.
 | OBD-II | `GET /api/obd/codes?q=&system=&severity=&limit=&offset=`, `GET /api/obd/codes/{code}`, `GET /api/obd/systems` |
 | Diagnostics | `POST /api/diagnostics/analyze`, `GET /api/diagnostics?vehicle_id=&severity=`, `GET/DELETE /api/diagnostics/{id}`, `GET /api/diagnostics/{id}/report` (PDF) |
 | AI conversations | `POST /api/chat`, `POST /api/chat/stream` (SSE: `meta`, `token`, `done`), `GET /api/conversations`, `GET/DELETE /api/conversations/{id}` |
+| Auth | `POST /api/auth/request-otp` and `verify-otp` (body: `identifier` = email or phone; verify returns a token), `GET /api/auth/me` |
 | Dashboard / system | `GET /api/dashboard`, `GET /api/health` (includes Ollama status) |
 
 Errors use one shape: `{"error": "...", "detail": ...}` (422 validation, 404, 429 with `Retry-After`, 500 without internals).

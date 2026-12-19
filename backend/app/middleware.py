@@ -12,15 +12,18 @@ LLM_PATHS = ("/api/diagnostics/analyze", "/api/chat")
 
 
 class RateLimitMiddleware(BaseHTTPMiddleware):
-    def __init__(self, app, general_per_minute: int, llm_per_minute: int):
+    def __init__(self, app, general_per_minute: int, llm_per_minute: int, auth_per_minute: int = 10):
         super().__init__(app)
-        self.limits = {"general": general_per_minute, "llm": llm_per_minute}
+        self.limits = {"general": general_per_minute, "llm": llm_per_minute, "auth": auth_per_minute}
         self.hits: dict[tuple[str, str], deque] = defaultdict(deque)
 
     async def dispatch(self, request, call_next):
         if request.method == "OPTIONS" or not request.url.path.startswith("/api") or request.url.path == "/api/health":
             return await call_next(request)
-        bucket = "llm" if request.method == "POST" and request.url.path.startswith(LLM_PATHS) else "general"
+        if request.method == "POST" and request.url.path.startswith("/api/auth/"):
+            bucket = "auth"  # slows brute-forcing of the one-time code
+        else:
+            bucket = "llm" if request.method == "POST" and request.url.path.startswith(LLM_PATHS) else "general"
         key = (request.client.host if request.client else "unknown", bucket)
         now, window = time.monotonic(), self.hits[key]
         while window and now - window[0] > 60:

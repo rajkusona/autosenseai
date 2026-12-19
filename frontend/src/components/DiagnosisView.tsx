@@ -24,7 +24,7 @@ export default function DiagnosisView({ session }: { session: DiagnosticSession 
             <div className="mt-1 flex items-center gap-3"><span className="text-lg font-bold">Preliminary severity</span><SeverityBadge severity={r.severity} /></div>
             <ul className="mt-2 space-y-0.5 text-sm text-muted">{r.severity_reasons.map((x) => <li key={x}>• {x}</li>)}</ul>
           </div>
-          <Button asChild variant="outline"><a href={api.reportUrl(session.id)} download><Download className="h-4 w-4" /> Download PDF report</a></Button>
+          <Button variant="outline" onClick={() => api.downloadReport(session.id).catch((e) => alert(e.message))}><Download className="h-4 w-4" /> Download PDF report</Button>
         </CardContent>
       </Card>
 

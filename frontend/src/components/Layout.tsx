@@ -1,5 +1,6 @@
-import { Bot, Car, ClipboardList, Gauge, LayoutDashboard, ScanSearch, Stethoscope } from "lucide-react";
+import { Bot, Car, ClipboardList, Gauge, LayoutDashboard, LogOut, ScanSearch, Stethoscope } from "lucide-react";
 import { NavLink, Outlet } from "react-router-dom";
+import { clearSession, useSession } from "@/lib/auth";
 import { cn } from "@/lib/utils";
 
 const NAV = [
@@ -24,6 +25,7 @@ export function Logo() {
 }
 
 export default function Layout() {
+  const session = useSession();
   return (
     <div className="flex min-h-full flex-col md:flex-row">
       <aside className="border-b border-border bg-surface/80 p-4 backdrop-blur md:sticky md:top-0 md:h-screen md:w-60 md:shrink-0 md:border-b-0 md:border-r">
@@ -37,6 +39,12 @@ export default function Layout() {
             </NavLink>
           ))}
         </nav>
+        {session && (
+          <div className="mt-4 flex items-center justify-between gap-2 rounded-lg border border-border px-3 py-2 text-xs md:mt-8">
+            <span className="min-w-0 truncate text-muted" title={session.identifier}>{session.identifier}</span>
+            <button type="button" onClick={clearSession} className="flex shrink-0 items-center gap-1 font-medium text-accent hover:underline"><LogOut className="h-3.5 w-3.5" aria-hidden /> Log out</button>
+          </div>
+        )}
         <p className="mt-8 hidden text-[11px] leading-relaxed text-muted/80 md:block">
           Preliminary guidance only. AutoSense never replaces an inspection by a qualified mechanic.
         </p>

@@ -1,5 +1,7 @@
 import { Route, Routes } from "react-router-dom";
 import Layout from "@/components/Layout";
+import { useSession } from "@/lib/auth";
+import Login from "@/pages/Login";
 import Assistant from "@/pages/Assistant";
 import Dashboard from "@/pages/Dashboard";
 import Diagnose from "@/pages/Diagnose";
@@ -9,6 +11,8 @@ import VehicleDetail from "@/pages/VehicleDetail";
 import Vehicles from "@/pages/Vehicles";
 
 export default function App() {
+  const session = useSession();
+  if (!session) return <Login />;
   return (
     <Routes>
       <Route element={<Layout />}>
