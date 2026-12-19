@@ -1,3 +1,4 @@
+import { clearSession, getSession } from "./auth";
 import type { ChatMessage, ChatSource, Conversation, Dashboard, DiagnosticSession, ObdCode, SessionBrief, Vehicle, VehicleHealth, VehicleInput } from "./types";
 
 export class ApiError extends Error {
@@ -11,13 +12,16 @@ function describe(body: any, status: number): string {
   return `Request failed (${status})`;
 }
 
+const authHeaders = (): Record<string, string> => { const s = getSession(); return s ? { Authorization: `Bearer ${s.token}` } : {}; };
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let res: Response;
   try {
-    res = await fetch(path, { headers: { "Content-Type": "application/json" }, ...init });
+    res = await fetch(path, { ...init, headers: { "Content-Type": "application/json", ...authHeaders() } });
   } catch {
     throw new ApiError(0, "Cannot reach the AutoSense backend. Is it running on port 8000?");
   }
+  if (res.status === 401 && getSession()) clearSession(); // expired or invalid token: back to the login page
   if (res.status === 204) return undefined as T;
   const body = await res.json().catch(() => null);
   if (!res.ok) throw new ApiError(res.status, describe(body, res.status));
@@ -26,6 +30,20 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 const send = (method: string, data?: unknown): RequestInit => ({ method, body: data === undefined ? undefined : JSON.stringify(data) });
 
 export const api = {
+  requestOtp: (identifier: string) => request<{ sent: boolean; identifier: string; kind: "email" | "phone"; message: string; temporary_otp: boolean }>("/api/auth/request-otp", send("POST", { identifier })),
+  verifyOtp: (identifier: string, otp: string) => request<{ token: string; identifier: string; kind: "email" | "phone"; expires_at: number }>("/api/auth/verify-otp", send("POST", { identifier, otp })),
+  /** Download the PDF with the auth header (a plain link cannot send it). */
+  downloadReport: async (id: number) => {
+    let res: Response;
+    try { res = await fetch(`/api/diagnostics/${id}/report`, { headers: authHeaders() }); }
+    catch { throw new ApiError(0, "Cannot reach the AutoSense backend. Is it running on port 8000?"); }
+    if (res.status === 401 && getSession()) clearSession();
+    if (!res.ok) throw new ApiError(res.status, describe(await res.json().catch(() => null), res.status));
+    const url = URL.createObjectURL(await res.blob());
+    const a = Object.assign(document.createElement("a"), { href: url, download: `autosense-report-${id}.pdf` });
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  },
   dashboard: () => request<Dashboard>("/api/dashboard"),
   vehicles: () => request<Vehicle[]>("/api/vehicles"),
   vehicle: (id: number) => request<Vehicle>(`/api/vehicles/${id}`),
@@ -41,7 +59,6 @@ export const api = {
   history: (params: Record<string, string> = {}) => request<SessionBrief[]>(`/api/diagnostics?${new URLSearchParams(params)}`),
   session: (id: number) => request<DiagnosticSession>(`/api/diagnostics/${id}`),
   deleteSession: (id: number) => request<void>(`/api/diagnostics/${id}`, send("DELETE")),
-  reportUrl: (id: number) => `/api/diagnostics/${id}/report`,
   conversations: () => request<Conversation[]>("/api/conversations"),
   conversation: (id: number) => request<{ id: number; messages: ChatMessage[] }>(`/api/conversations/${id}`),
   deleteConversation: (id: number) => request<void>(`/api/conversations/${id}`, send("DELETE")),
@@ -56,10 +73,11 @@ export interface StreamHandlers {
 export async function streamChat(body: { message: string; conversation_id?: number | null; vehicle_id?: number | null }, h: StreamHandlers) {
   let res: Response;
   try {
-    res = await fetch("/api/chat/stream", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    res = await fetch("/api/chat/stream", { method: "POST", headers: { "Content-Type": "application/json", ...authHeaders() }, body: JSON.stringify(body) });
   } catch {
     throw new ApiError(0, "Cannot reach the AutoSense backend. Is it running on port 8000?");
   }
+  if (res.status === 401 && getSession()) clearSession();
   if (!res.ok || !res.body) throw new ApiError(res.status, describe(await res.json().catch(() => null), res.status));
   const reader = res.body.getReader();
   const dec = new TextDecoder();
